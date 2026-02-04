@@ -3,6 +3,7 @@ export interface Track {
   title: string;
   duration: number;
   preview: string;
+  link?: string;
   artist: Artist;
   album: Album;
 }

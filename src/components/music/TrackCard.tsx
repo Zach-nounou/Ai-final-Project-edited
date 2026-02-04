@@ -1,6 +1,8 @@
-import { Play, Pause } from 'lucide-react';
+import { Play, Pause, Heart, UserPlus } from 'lucide-react';
 import { Track } from '@/types/music';
 import { formatDuration } from '@/lib/utils';
+import { useFavorites } from '@/hooks/useFavorites';
+import { useFollowedArtists } from '@/hooks/useFollowedArtists';
 
 interface TrackCardProps {
   track: Track;
@@ -10,6 +12,23 @@ interface TrackCardProps {
 }
 
 export const TrackCard = ({ track, isPlaying, isCurrentTrack, onPlay }: TrackCardProps) => {
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const { followArtist, unfollowArtist, isFollowing } = useFollowedArtists();
+
+  const handleLikeClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toggleFavorite(track);
+  };
+
+  const handleFollowClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isFollowing(track.artist.id)) {
+      unfollowArtist(track.artist.id);
+    } else {
+      followArtist(track.artist);
+    }
+  };
+
   return (
     <div 
       className={`music-card group ${isCurrentTrack ? 'ring-1 ring-primary/50' : ''}`}
@@ -21,13 +40,32 @@ export const TrackCard = ({ track, isPlaying, isCurrentTrack, onPlay }: TrackCar
           alt={track.album.title}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
         />
-        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-4">
           <button className="play-button">
             {isCurrentTrack && isPlaying ? (
               <Pause className="w-5 h-5 text-primary-foreground" fill="currentColor" />
             ) : (
               <Play className="w-5 h-5 text-primary-foreground ml-0.5" fill="currentColor" />
             )}
+          </button>
+          <button
+            onClick={handleFollowClick}
+            className="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-colors"
+            title={isFollowing(track.artist.id) ? 'Unfollow artist' : 'Follow artist'}
+          >
+            <UserPlus
+              className="w-5 h-5 text-primary-foreground"
+              fill={isFollowing(track.artist.id) ? 'currentColor' : 'none'}
+            />
+          </button>
+          <button
+            onClick={handleLikeClick}
+            className="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-colors"
+          >
+            <Heart
+              className="w-5 h-5 text-primary-foreground"
+              fill={isFavorite(track.id) ? 'currentColor' : 'none'}
+            />
           </button>
         </div>
         {isCurrentTrack && isPlaying && (

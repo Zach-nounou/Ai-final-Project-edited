@@ -4,6 +4,17 @@ const CORS_PROXY = 'https://corsproxy.io/?';
 const BASE_URL = 'https://api.deezer.com';
 
 const fetchWithProxy = async (endpoint: string) => {
+  try {
+    // Try direct first
+    const directResponse = await fetch(`${BASE_URL}${endpoint}`);
+    if (directResponse.ok) {
+      return directResponse.json();
+    }
+  } catch (error) {
+    console.log('Direct fetch failed, trying proxy:', error);
+  }
+  
+  // Fallback to proxy
   const response = await fetch(`${CORS_PROXY}${encodeURIComponent(`${BASE_URL}${endpoint}`)}`);
   if (!response.ok) {
     throw new Error('Failed to fetch from Deezer API');

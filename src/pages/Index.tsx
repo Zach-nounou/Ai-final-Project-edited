@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Track } from '@/types/music';
 import { searchTracks, getChartTracks } from '@/services/deezerApi';
 import { usePlayer } from '@/hooks/usePlayer';
+import { useFavorites } from '@/hooks/useFavorites';
 import { Sidebar } from '@/components/music/Sidebar';
 import { SearchBar } from '@/components/music/SearchBar';
 import { TrackCard } from '@/components/music/TrackCard';
@@ -10,6 +11,7 @@ import { TrackList } from '@/components/music/TrackList';
 import { NowPlayingBar } from '@/components/music/NowPlayingBar';
 import { HeroSection } from '@/components/music/HeroSection';
 import { LoadingSpinner } from '@/components/music/LoadingSpinner';
+import { Library } from '@/pages/Library';
 import { useDebounce } from '@/hooks/useDebounce';
 
 const Index = () => {
@@ -17,7 +19,8 @@ const Index = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebounce(searchQuery, 500);
   
-  const { playerState, playTrack, togglePlay, seek } = usePlayer();
+  const { playerState, playTrack, togglePlay, seek, setVolume, playNext, playPrevious } = usePlayer();
+  const { favoriteTracks } = useFavorites();
 
   const { data: chartTracks, isLoading: isLoadingChart } = useQuery({
     queryKey: ['chartTracks'],
@@ -62,7 +65,9 @@ const Index = () => {
             />
           </div>
 
-          {activeView === 'search' && debouncedSearch.length > 2 ? (
+          {activeView === 'library' ? (
+            <Library playerState={playerState} onPlay={playTrack} />
+          ) : activeView === 'search' && debouncedSearch.length > 2 ? (
             <div className="animate-fade-in">
               <h2 className="text-2xl font-bold text-foreground mb-6">
                 Search Results for "{debouncedSearch}"
@@ -75,7 +80,7 @@ const Index = () => {
                   tracks={searchResults.data}
                   currentTrackId={playerState.currentTrack?.id || null}
                   isPlaying={playerState.isPlaying}
-                  onPlay={playTrack}
+                  onPlay={(track) => playTrack(track, searchResults.data)}
                 />
               ) : (
                 <p className="text-muted-foreground text-center py-10">
@@ -112,7 +117,7 @@ const Index = () => {
                       tracks={topTracks}
                       currentTrackId={playerState.currentTrack?.id || null}
                       isPlaying={playerState.isPlaying}
-                      onPlay={playTrack}
+                      onPlay={(track) => playTrack(track, topTracks)}
                     />
                   </section>
                 </>
@@ -126,6 +131,9 @@ const Index = () => {
         playerState={playerState}
         onTogglePlay={togglePlay}
         onSeek={seek}
+        onSetVolume={setVolume}
+        onNext={playNext}
+        onPrevious={playPrevious}
       />
     </div>
   );
